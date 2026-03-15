@@ -15,29 +15,27 @@ Interpret the user's Chinese prompt, map it to a structured record or query, and
 - Use `python` 3.9+ only. The bundled script uses only the standard library.
 - Use UTF-8 and LF for all text inputs and outputs.
 - Prefer the bundled script instead of writing ad-hoc SQL.
-- The actual skill runtime only needs `scripts/bookkeeping.py`.
-- Local prompt simulation and smoke tests live under `test/`.
+- The uploaded runtime only needs `scripts/bookkeeping.py`.
 - Use the default database path unless the user explicitly wants a custom location.
 - Default database path: `~/.local-bookkeeping/bookkeeping.db`
 - Allow override with `--db` or the `LOCAL_BOOKKEEPING_DB` environment variable.
+- For extra Chinese prompt examples or local-only testing notes, load `references/chat-reference.md` only when needed.
 
 ## Intent Routing
 
 Route the user's request into one of these flows:
 
 1. `记账 ...` or other natural-language add-entry requests
-2. Category management such as setting, replacing, adding, or listing categories
-3. Monthly totals such as "这个月花了多少"
-4. Monthly analysis such as "这个月花销哪里更多"
-5. Monthly detail queries such as "列出我这个月的账单"
-6. Recent transaction queries such as "展示出最新的10个账单"
-7. Deletion requests such as "删除一笔账 3" or "删除最近的一笔账"
-8. Update requests such as "修改一笔账 1 金额为12元，分类为学习"
-9. Latest-entry queries such as "显示最近的一笔账"
-10. Category-filtered queries such as "按分类 学习 筛选这个月的账单"
-11. Category deletion requests such as "删除分类 旅行"
+2. Category management such as setting, replacing, adding, listing, or deleting categories
+3. Monthly totals such as `这个月花了多少`
+4. Monthly analysis such as `这个月花销哪里更多`
+5. Monthly detail queries such as `列出我这个月的账单`
+6. Recent transaction queries such as `展示出最新的10个账单`
+7. Latest-entry queries such as `显示最近的一笔账`
+8. Update requests such as `修改一笔账 1 金额为12元，分类为学习`
+9. Deletion requests such as `删除一笔账 3` or `删除最近的一笔账`
 
-If the user's wording is relative, resolve it into an explicit date or month before calling the script. In final answers, mention the exact month or date you used, for example `2026-03`.
+If the user's wording is relative, resolve it into an explicit date or month before calling the script. In final answers, mention the exact month or date used, for example `2026-03` or `2026-03-15`.
 
 ## Recording Workflow
 
@@ -47,7 +45,7 @@ When the user asks to record a transaction:
    - `entry_type`: default to `expense`; use `income` only when the prompt clearly indicates inflow such as salary, refund, reimbursement, bonus, or revenue.
    - `amount`: parse the positive numeric amount.
    - `occurred_on`: use `YYYY-MM-DD`; default to today if the prompt does not specify a date.
-   - `description`: keep it short and concrete, such as `奶茶`, `英语教材`, `显示器`.
+   - `description`: keep it short and concrete, such as `奶茶`, `英语教材`, `插线板`.
    - `note`: keep extra context only if useful.
    - `source_text`: store the original natural-language prompt when practical.
 2. Load the active categories first with `list-categories`.
@@ -64,10 +62,10 @@ When the user asks to record a transaction:
 - Use `set-categories --replace` when the user wants to redefine the whole active category set.
 - Use `set-categories` without `--replace` when the user wants to add more categories while preserving existing ones.
 - Use `list-categories` before classification if you do not already know the active category set from the current conversation.
-- If multiple categories are plausible, ask a single disambiguation question instead of guessing.
-- For "显示分类", call `list-categories`.
-- For "添加分类 ...", call `set-categories` without `--replace`.
-- For "删除分类 ...", call `delete-category --name <category>` and treat it as deactivation, not history rewrites.
+- If multiple categories are plausible, ask one disambiguation question instead of guessing.
+- For `显示分类`, call `list-categories`.
+- For `添加分类 ...`, call `set-categories` without `--replace`.
+- For `删除分类 ...`, call `delete-category --name <category>` and treat it as deactivation, not history rewrites.
 
 ## Query Workflow
 
@@ -96,7 +94,7 @@ For latest-entry queries:
 
 For recent-entry queries:
 
-1. Parse the requested count; default to `10` if the user asks for "latest" without a number.
+1. Parse the requested count; default to `10` if the user asks for `latest` without a number.
 2. If the user asks for a category filter, load active categories first and pass `--category <name>`.
 3. Run `recent-transactions --limit N`.
 
@@ -115,7 +113,8 @@ For deletion:
 
 ## Script Entry Points
 
-Use `references/commands.md` for the exact command shapes.
+Use `references/commands.md` for exact runtime command shapes.
+Use `references/chat-reference.md` only when you need extra natural-language prompt examples or local-only testing notes.
 
 Main commands:
 
@@ -132,25 +131,11 @@ Main commands:
 - `python scripts/bookkeeping.py delete-entry --id 3`
 - `python scripts/bookkeeping.py delete-latest-entry`
 - `python scripts/bookkeeping.py delete-category --name 旅行`
-- `python test/test.py`
-- `python test/chat_test.py`
-- `python test/chat.py "记账 我喝奶茶用了10元"`
-- `python test/chat.py "显示分类"`
-- `python test/chat.py "添加分类 旅行"`
-- `python test/chat.py "删除分类 旅行"`
-- `python test/chat.py "显示最近的一笔账"`
-- `python test/chat.py "修改一笔账 1 金额为12元，分类为学习，描述为奶茶教材"`
-- `python test/chat.py "按分类 学习 筛选这个月的账单"`
-- `python test/chat.py "删除一笔账 3"`
-- `python test/chat.py "删除最近的一笔账"`
-- `python test/chat.py "展示出最新的10个账单"`
-- `python test/chat.py --show-db`
-- `python test/chat.py --list-dbs`
 
 ## Response Rules
 
 - Keep the user-facing response concise.
-- When you record an entry, mention the exact date used.
-- When you answer a monthly query, mention the exact month used.
+- When recording an entry, mention the exact date used.
+- When answering a monthly query, mention the exact month used.
 - If the script reports an unmatched category, say so plainly and suggest updating categories if needed.
 - If the database is empty for the requested month, state that directly.
