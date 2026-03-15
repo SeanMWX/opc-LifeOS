@@ -12,6 +12,7 @@ local-bookkeeping/*.sqlite3-*
 local-bookkeeping/*.db-journal
 local-bookkeeping/*.sqlite-journal
 local-bookkeeping/*.sqlite3-journal
+local-bookkeeping/test/
 local-bookkeeping/test/*.db
 local-bookkeeping/test/*.sqlite
 local-bookkeeping/test/*.sqlite3
