@@ -1,0 +1,38 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local bookkeeping generated databases
+local-bookkeeping/*.db
+local-bookkeeping/*.sqlite
+local-bookkeeping/*.sqlite3
+local-bookkeeping/*.db-*
+local-bookkeeping/*.sqlite-*
+local-bookkeeping/*.sqlite3-*
+local-bookkeeping/*.db-journal
+local-bookkeeping/*.sqlite-journal
+local-bookkeeping/*.sqlite3-journal
+local-bookkeeping/test/*.db
+local-bookkeeping/test/*.sqlite
+local-bookkeeping/test/*.sqlite3
+local-bookkeeping/test/*.db-*
+local-bookkeeping/test/*.sqlite-*
+local-bookkeeping/test/*.sqlite3-*
+local-bookkeeping/test/*.db-journal
+local-bookkeeping/test/*.sqlite-journal
+local-bookkeeping/test/*.sqlite3-journal
+local-bookkeeping/*-test.db
+local-bookkeeping/chat-run.db
+local-bookkeeping/demo-bookkeeping.db
+
+# Python test caches
+.pytest_cache/
+
+# Packaging outputs
+*.skill
+dist/
+
+# OS/editor noise
+.vscode/
+.DS_Store
+Thumbs.db
